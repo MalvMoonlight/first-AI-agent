@@ -1,30 +1,41 @@
 import os
+import argparse
 
 from dotenv import load_dotenv
 from google import genai
 
 def main():
+    #load api key for gemini
     load_dotenv()
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY environment variable not set")
+    #end
     
-    uprompt = "Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum."
+    #For user prompt
+    parser = argparse.ArgumentParser(description="Chatbot")
+    parser.add_argument("user_prompt", type=str, help="User prompt")
+    args  = parser.parse_args()
+    #end
 
+    #initializing requesr to gemini and geting reponse
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
         model="gemini-2.5-flash",
-        contents=uprompt,
+        contents=args.user_prompt,
     )
+    #end
 
+    #checking metadata
     if not response.usage_metadata:
         raise RuntimeError("No metadata. Failed API request")
+    #end
 
-    print(f"User prompt: {uprompt}")
-    print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
-    print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
+    print(f"User prompt: {args.user_prompt}") #user prompt
+    print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}") #Prompt tokens check form metadata
+    print(f"Response tokens: {response.usage_metadata.candidates_token_count}") #Response tokens check form metadata
     print("Response:")
-    print(response.text)
+    print(response.text)#Response for user prompt
 
 if __name__ == "__main__":
     main()
