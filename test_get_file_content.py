@@ -6,7 +6,7 @@ def main():
     print("Result for current directory:")
     print(result)
     print("")
-'''
+
     result = get_file_content("calculator", "main.py")
     print("Result for current directory:")
     print(result)
@@ -26,6 +26,6 @@ def main():
     print("Result for '../' directory:")
     print(result)
     print("")
-'''
+
 
 main()
