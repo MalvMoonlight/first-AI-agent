@@ -1,6 +1,6 @@
 from functions.get_file_content import get_file_content
 
-# testing get_file_info function
+# testing get_file_content function
 def main():
     result = get_file_content("calculator", "lorem.txt")
     print("Result for current directory:")
