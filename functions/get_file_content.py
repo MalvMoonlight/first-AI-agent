@@ -1,12 +1,6 @@
 import os, sys
 
-#current = os.path.dirname(os.path.realpath(__file__)) #Getting the name of the directory where the this file is present.
-#parent = os.path.dirname(current) #Getting the parent directory name where the current directory is present.
-#sys.path.append(parent) # adding the parent directory to the sys.path.
-
-sys.path.append(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))) #ALL abowe in ONE
-
-from config.py import *
+from config import MAX_CHARS
 
 def get_file_content(working_directory, file_path):
     try:         
