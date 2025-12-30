@@ -1,4 +1,6 @@
-import os, sys
+import os
+
+from google.genai import types
 
 from config import MAX_CHARS
 
@@ -18,3 +20,19 @@ def get_file_content(working_directory, file_path):
         return content  
     except Exception as e: #catch if any errors are raised by the standard library functions
         return f"Error listing files: {e}"
+
+#schema for this function
+schema_get_files_content = types.FunctionDeclaration(
+    name="get_file_content",
+    description=f"Provide file content up to max character limit: {MAX_CHARS}",
+    parameters=types.Schema(
+        required=["file_path"],
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="Directory path to file, relative to the working directory (default is the working directory itself)",
+            ),
+        },
+    ),
+)

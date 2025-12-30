@@ -1,4 +1,6 @@
-import os, sys
+import os
+
+from google.genai import types
 
 from config import MAX_CHARS
 
@@ -17,3 +19,23 @@ def write_file(working_directory, file_path, content):
                 return f'Successfully wrote to "{file_path}" ({len(content)} characters written)'
     except Exception as e: #catch if any errors are raised by the standard library functions
         return f"Error listing files: {e}"
+    
+#schema for this function
+schema_write_file = types.FunctionDeclaration(
+    name="write_file",
+    description="Write content to file",
+    parameters=types.Schema(
+        required=["file_path","content"],
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="Directory path to file, relative to the working directory (default is the working directory itself)",
+            ),
+            "content": types.Schema(
+                type=types.Type.STRING,
+                description="String of what need to be put into file",
+            ),
+        },
+    ),
+)

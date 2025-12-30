@@ -5,6 +5,9 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from prompts import system_prompt
+from call_function import available_functions
+
 def main():
     #load api key for gemini
     load_dotenv()
@@ -26,6 +29,7 @@ def main():
     response = client.models.generate_content(
         model="gemini-2.5-flash",
         contents=messages,
+        config=types.GenerateContentConfig(tools=[available_functions], system_instruction=system_prompt),
     )
     #end
 
@@ -38,7 +42,10 @@ def main():
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}") #Prompt tokens check form metadata
         print(f"Response tokens: {response.usage_metadata.candidates_token_count}") #Response tokens check form metadata
     print("Response:")
-    print(response.text)#Response for user prompt
+    if response.function_calls is not None:
+        for i in response.function_calls:
+            print(f"Calling function: {i.name}({i.args})")
+    #print(response.text)#Response for user prompt
 
 if __name__ == "__main__":
     main()
