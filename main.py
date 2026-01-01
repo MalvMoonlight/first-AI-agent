@@ -6,7 +6,7 @@ from google import genai
 from google.genai import types
 
 from prompts import system_prompt
-from call_function import available_functions
+from call_function import available_functions, call_function
 
 def main():
     #load api key for gemini
@@ -37,15 +37,28 @@ def main():
     if not response.usage_metadata:
         raise RuntimeError("No metadata. Failed API request")
     #end
-    if args.verbose == True:
+    if args.verbose:
         print(f"User prompt: {args.user_prompt}") #user prompt
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}") #Prompt tokens check form metadata
         print(f"Response tokens: {response.usage_metadata.candidates_token_count}") #Response tokens check form metadata
     print("Response:")
-    if response.function_calls is not None:
-        for i in response.function_calls:
-            print(f"Calling function: {i.name}({i.args})")
-    #print(response.text)#Response for user prompt
+
+    if response.function_calls is None:
+        print(response.text)#Response for user prompt
+
+    function_responses = []
+    for i in response.function_calls:
+        #print(f"Calling function: {i.name}({i.args})")
+        result = call_function(i, args.verbose)
+        if (
+            not result.parts
+            or not result.parts[0].function_response
+            or not result.parts[0].function_response.response
+        ):
+            raise RuntimeError(f"Empty function response for {i.name}")
+        if args.verbose:
+            print(f"-> {result.parts[0].function_response.response}")
+        function_responses.append(result.parts[0])
 
 if __name__ == "__main__":
     main()
